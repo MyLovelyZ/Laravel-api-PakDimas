@@ -17,4 +17,9 @@ class Book extends Model
         'tahun_terbit',
         'status'
     ];
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
 }

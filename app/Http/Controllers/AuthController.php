@@ -78,7 +78,7 @@ class AuthController extends Controller
             new OA\Property(property: 'errors', type: 'object', additionalProperties: true, example: ['email' => ['The email has already been taken.']])
         ]
     ))]
-    public function create(Request $request)
+    public function register(Request $request)
     {
         //membuat user
         $validation = $request->validate(array(
@@ -99,6 +99,31 @@ class AuthController extends Controller
         ]);
 
         return response()->json($newUser, 201);
+    }
+
+    public function login(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required'
+        ]);
+
+        $user = User::where('email', $credentials['email'])->first();
+
+        // 1. Perbaiki logika Hash::check (tambahkan tanda !)
+        if (! $user || ! Hash::check($request->password, $user->password)) {
+            return response()->json([
+                'message' => 'Email atau password salah.'
+            ], 401);
+        }
+
+        // 2. Kode ini diletakkan DI LUAR blok IF agar bisa dieksekusi saat login benar
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        return response()->json([
+            'token' => $token,
+            'user' => $user
+        ]);
     }
 
     /**

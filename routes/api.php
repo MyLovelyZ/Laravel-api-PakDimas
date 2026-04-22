@@ -9,8 +9,18 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::get('/users', [AuthController::class, 'index']);
-Route::post('/register', [AuthController::class, 'create']);
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/users', [AuthController::class, 'index']);
+    Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::get('/books', [BookController::class, 'index']);
+    Route::post('/books', [BookController::class, 'create']);
+
+    Route::post('/categories', [CategoryController::class, 'create']);
+});
 
 // Route Buku
 // Route::get('/books', [BookController::class, 'index']);
